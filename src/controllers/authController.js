@@ -71,7 +71,22 @@ const login = async (req, res) => {
   }
 };
 
+const getMe = async (req, res) => {
+  return res.status(200).json({ user: req.user });
+};
+
+const logOut = (req, res) => {
+  res.cookie("token", "", {
+    httpOnly: true,
+    expires: new Date(0),
+  });
+
+  return res.status(200).json({ message: "User logout successfully" });
+};
+
 module.exports = {
   register,
   login,
+  getMe,
+  logOut,
 };
