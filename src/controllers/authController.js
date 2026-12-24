@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const generateToken = require("../utils/generateTokens");
+const sendTokenCookie = require("../utils/sendTokenCookie");
 
 const register = async (req, res) => {
   try {
@@ -56,6 +57,7 @@ const login = async (req, res) => {
     }
 
     const token = generateToken(user._id);
+    sendTokenCookie(res, token);
     res.status(200).json({
       message: "Login Successfull",
       user: {
