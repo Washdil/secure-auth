@@ -15,7 +15,7 @@ app.get("/", (req, res) => {
   res.send("Auth Starter API running");
 });
 
-app.use(errorHandler());
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 8000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
