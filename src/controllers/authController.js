@@ -1,8 +1,14 @@
 const bcrypt = require("bcryptjs");
+const cypto = require("crypto");
 const User = require("../models/User");
-const generateToken = require("../utils/generateTokens");
+const {
+  generateRefreshToken,
+  generateAccessToken,
+} = require("../utils/generateTokens");
 const sendTokenCookie = require("../utils/sendTokenCookie");
 
+const hashToken = (token) =>
+  crypto.createHash("sha256").update(token).digest("Hex");
 const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -56,8 +62,12 @@ const login = async (req, res) => {
       res.status(401).json({ message: "Invalid Credential" });
     }
 
-    const token = generateToken(user._id);
-    sendTokenCookie(res, token);
+    const accessToken = generateAccessToken(user._id);
+    const refreshToken = generateRefreshToken(user._id);
+
+    user.refreshTokenHash = hashToken(refreshToken);
+    await user.save();
+    sendTokenCookie(res, accessToken, refreshToken);
     res.status(200).json({
       message: "Login Successfull",
       user: {
